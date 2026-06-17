@@ -1,0 +1,99 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║               SecureVault — Application Configuration            ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+spring:
+  application:
+    name: SecureVault
+
+  # ── Database (H2 in-memory for dev / switch to PostgreSQL for prod)
+  datasource:
+    url: jdbc:h2:mem:securevaultdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop   # use 'validate' in production
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+
+  # ── File Upload Limits
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 100MB
+      max-request-size: 105MB
+
+  # ── Jackson
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
+
+# ── Server
+server:
+  port: 8080
+  servlet:
+    context-path: /
+  error:
+    include-message: always
+
+# ── AWS S3 Configuration
+# ⚠️  Replace with your actual credentials (or use IAM roles in production)
+aws:
+  s3:
+    access-key: YOUR_AWS_ACCESS_KEY_ID
+    secret-key: YOUR_AWS_SECRET_ACCESS_KEY
+    region: ap-south-1          # Mumbai — change to your region
+    bucket-name: securevault-files
+    presign:
+      default-expiry-seconds: 3600   # 1 hour default presigned URL expiry
+
+# ── JWT Configuration
+app:
+  jwt:
+    # Generate with: openssl rand -base64 64
+    # Must be at least 256-bit (32 bytes) Base64-encoded
+    secret: "dGhpcyBpcyBhIHNlY3VyZSBzZWNyZXQga2V5IGZvciBzZWN1cmV2YXVsdCBqd3QgdG9rZW5zIQ=="
+    expiration-ms: 86400000     # 24 hours
+
+  # ── AES-256-GCM Encryption
+  encryption:
+    # Generate with: openssl rand -base64 32
+    # Must be exactly 256 bits (32 bytes) Base64-encoded
+    master-key: "c2VjdXJldmF1bHQtYWVzLTI1Ni1tYXN0ZXIta2V5LTMyYnl0ZXMh"
+
+  # ── File Upload
+  file:
+    max-size-bytes: 104857600   # 100 MB
+
+  # ── Share Link Base URL
+  share:
+    base-url: http://localhost:8080
+
+# ── Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# ── Logging
+logging:
+  level:
+    com.securevault: DEBUG
+    org.springframework.security: INFO
+    software.amazon.awssdk: WARN

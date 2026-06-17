@@ -1,0 +1,35 @@
+# Test profile — uses H2 in-memory DB and mock encryption keys
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:securevault_test;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+  h2:
+    console:
+      enabled: false
+
+aws:
+  s3:
+    access-key: test-key
+    secret-key: test-secret
+    region: us-east-1
+    bucket-name: test-bucket
+
+app:
+  jwt:
+    secret: "dGVzdC1qd3Qtc2VjcmV0LWtleS10aGF0LWlzLWxvbmctZW5vdWdoLWZvci1obWFjLXNoYTI1Ng=="
+    expiration-ms: 3600000
+  encryption:
+    master-key: "dGVzdC1hZXMtMjU2LW1hc3Rlci1rZXktZm9yLXVuaXQtdGVzdHM="
+  share:
+    base-url: http://localhost:8080
+  file:
+    max-size-bytes: 104857600
